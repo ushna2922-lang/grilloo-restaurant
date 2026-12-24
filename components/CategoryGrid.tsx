@@ -1,55 +1,80 @@
 "use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import SafeImage from "./SafeImage";
 
 const categories = [
-    { name: "BURGERS", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800" },
-    { name: "FRIES", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=800" },
-    { name: "PASTA", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=800" },
-    { name: "PIZZA", img: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&q=80&w=800" },
-    { name: "SANDWICHES", img: "https://images.unsplash.com/photo-1550507992-eb63ffee0847?auto=format&fit=crop&q=80&w=800" },
-    { name: "SPRING ROLLS", img: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&q=80&w=800" },
-    { name: "SAUCE", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=800" },
-    { name: "WINGS", img: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&q=80&w=800" },
+  { name: "Burgers", query: "burgers", count: "4 items", img: "/images/hero-burger.jpg" },
+  { name: "Pizza", query: "pizza", count: "2 items · 3 sizes", img: "/images/hero-pizza.jpg" },
+  {
+    name: "Shawarma & Parathas",
+    query: "shawarma & parathas",
+    count: "4 items",
+    img: "/shwarama.webp",
+  },
+  { name: "Wings", query: "wings", count: "3 items", img: "/images/wings.jpg" },
+  { name: "Fries", query: "fries", count: "4 items", img: "/images/fries.jpg" },
+  { name: "Pasta", query: "pasta", count: "2 items", img: "/images/pasta.jpg" },
+  { name: "Sandwiches", query: "sandwiches", count: "2 items", img: "/images/sandwich.jpg" },
+  {
+    name: "Spring Rolls",
+    query: "spring rolls",
+    count: "2 sizes",
+    img: "/images/sandwich.jpg",
+  },
 ];
 
 export default function CategoryGrid() {
-    const router = useRouter();
-    const [active, setActive] = useState<string | null>(null);
+  return (
+    <section className="py-20 md:py-24 px-6 md:px-10 bg-[#0a0a0b]">
+      <div className="max-w-[1280px] mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p className="text-xs font-medium text-yellow-400 tracking-wide mb-2">
+              Our Kitchen
+            </p>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-stone-100 tracking-tight">
+              Browse by Category
+            </h2>
+          </div>
+          <Link
+            href="/menu"
+            className="text-sm font-medium text-stone-300 hover:text-yellow-400 transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-yellow-500 whitespace-nowrap"
+          >
+            View full menu
+          </Link>
+        </div>
 
-    return (
-        <section className="py-20 px-8 bg-[#0b0e14]">
-            <div className="text-center mb-16">
-                <span className="text-yellow-500 bg-yellow-500/10 px-4 py-3 text-xs uppercase tracking-widest rounded-full">Explore Our Menu</span>
-                <h2 className="text-5xl font-black uppercase mt-6 mb-4">Browse Categories</h2>
-            </div>
-
-            <div className="max-w-[1400px] mx-auto grid grid-cols-2 md:grid-cols-5 gap-6 p-3">
-                {categories.map((cat, i) => (
-                    <motion.div
-                        key={i}
-                        // onClick={() => setActive(cat.name)}
-                        onClick={() => router.push(`/menu?cat=${cat.name.toLowerCase()}`)}
-                        whileHover={{ y: -10 }}
-                        // HERE IS THE FIX: The background logic is on the parent div
-                        className={`rounded-2xl overflow-hidden bg-[#111] border border-white/5 group cursor-pointer transition-colors duration-300 `}
-                    >
-                        <div className="h-45 overflow-hidden">
-                            <img
-                                src={cat.img}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                                alt={cat.name}
-                            />
-                        </div>
-                        <div className="p-5 text-center transition-colors duration-300 bg-[#111] group-hover:bg-yellow-500">
-                            <h3 className="font-bold text-sm tracking-widest uppercase text-white">
-                                {cat.name}
-                            </h3>
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
-        </section>
-    );
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
+          {categories.map((cat) => (
+            <Link
+              key={cat.name}
+              href={`/menu?cat=${encodeURIComponent(cat.query)}`}
+              className="group relative rounded-2xl overflow-hidden bg-[#131316] border border-white/[0.08] hover:border-yellow-500/40 transition-all duration-300 hover:-translate-y-1 flex flex-col"
+            >
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#1a1a1f]">
+                <SafeImage
+                  src={cat.img}
+                  alt={cat.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-4 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm md:text-base font-semibold text-stone-100 truncate">
+                    {cat.name}
+                  </h3>
+                  <p className="text-xs text-stone-400 mt-0.5">{cat.count}</p>
+                </div>
+                <ArrowUpRight
+                  size={17}
+                  className="text-stone-500 group-hover:text-yellow-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

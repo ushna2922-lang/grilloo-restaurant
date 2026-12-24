@@ -1,97 +1,107 @@
 "use client";
 import { useState } from "react";
-import { ShoppingCart, ChevronDown, Check } from "lucide-react";
-import { useCart } from "@/context/CartContext"; // 1. Import your Context
-import { motion } from "framer-motion"; // Add 'motion' here
+import { ShoppingBag, Check } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { MenuItem, formatPrice } from "@/data/menu";
+import SafeImage from "./SafeImage";
 
+export default function FoodCard({ item }: { item: MenuItem }) {
+  const { addToCart } = useCart();
+  const hasSizes = Boolean(item.sizes && item.sizes.length > 0);
+  const [selectedSize, setSelectedSize] = useState(
+    hasSizes && item.sizes ? item.sizes[0] : null
+  );
+  const [isAdded, setIsAdded] = useState(false);
 
-export default function FoodCard({ item }: { item: any }) {
-
-  const { addToCart } = useCart(); // 2. Get the functions you need from the Context
-  const hasSizes = item.sizes && Array.isArray(item.sizes) && item.sizes.length > 0;
-  const [selectedSize, setSelectedSize] = useState(item.sizes ? item.sizes[0] : null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isAdded, setIsAdded] = useState(false); // 1. Added this missing hook
-
-
-  // DEBUG: Open your browser console (F12) and look for this log!
-  console.log("Card Item:", item.name, "Has Sizes:", hasSizes);
-
+  const activePrice = selectedSize ? selectedSize.price : item.price;
 
   const handleAddToCart = () => {
     addToCart(item, selectedSize);
-    // Trigger animation
     setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 1000);
-
+    window.setTimeout(() => setIsAdded(false), 1200);
   };
 
   return (
-    <div className="bg-[#111] border border-white/5 rounded-2xl p-4 transition-all flex flex-col h-full">
-
-      {/* Image Container */}
-      <div className="relative h-48 rounded-xl overflow-hidden mb-4 shrink-0">
-        <img src={item.img} className="w-full h-full object-cover" alt={item.name} />
+    <article className="group flex flex-col h-full rounded-2xl bg-[#131316] border border-white/[0.08] overflow-hidden hover:border-yellow-500/35 transition-all duration-300 hover:-translate-y-0.5">
+      {/* Image */}
+      <div className="aspect-[4/3] w-full overflow-hidden bg-[#1a1a1f] shrink-0">
+        <SafeImage
+          src={item.img}
+          alt={item.name}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
       </div>
 
-      {/* Title & Description */}
-      <div className="flex-grow">
-        <h3 className="font-bold text-md mb-1">{item.name}</h3>
-        <p className="text-neutral-500 text-[10px] mb-4">{item.desc}</p>
-      </div>
+      {/* Body */}
+      <div className="flex flex-col flex-1 p-5">
+        <div className="flex items-start justify-between gap-3 mb-1.5">
+          <h3 className="font-display text-base md:text-lg font-semibold text-stone-100 leading-snug">
+            {item.name}
+          </h3>
+          <span className="font-display text-base font-bold text-yellow-400 tabular-nums shrink-0">
+            {formatPrice(activePrice)}
+          </span>
+        </div>
 
-      {/* SIZE SELECTOR BOX */}
-      <div className="h-[60px] relative mb-4 z-10">
-        {item.sizes && item.sizes.length > 0 ? (
-          <>
-            <button
-              onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
-              className="w-full bg-[#1a1a1a] p-3 rounded-lg flex justify-between items-center text-xs border border-white/10 hover:border-yellow-500 transition-colors"
+        <p className="text-xs sm:text-sm text-stone-400 leading-relaxed mb-4 flex-1">
+          {item.desc}
+        </p>
+
+        {/* Inline Size Selector (no overlapping dropdown) */}
+        {hasSizes && item.sizes && (
+          <div className="mb-4">
+            <div
+              role="group"
+              aria-label={`Select size for ${item.name}`}
+              className="grid gap-1.5 p-1 rounded-lg bg-[#0d0d10] border border-white/[0.06]"
+              style={{
+                gridTemplateColumns: `repeat(${Math.min(item.sizes.length, 3)}, minmax(0, 1fr))`,
+              }}
             >
-              <span className="font-bold text-yellow-500">
-                {selectedSize ? `${selectedSize.label} - Rs${selectedSize.price}` : "Select Size"}
-              </span>
-              <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
-            </button>
-
-            {/* Dropdown Options */}
-            {isOpen && (
-              <div className="absolute top-full left-0 w-full bg-[#222] mt-2 p-3 rounded-xl border border-yellow-500 z-50 grid grid-cols-3 gap-2">
-                {item.sizes.map((s: any) => (
+              {item.sizes.map((size) => {
+                const isSelected = selectedSize?.label === size.label;
+                return (
                   <button
-                    key={s.label}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedSize(s);
-                      setIsOpen(false);
-                    }}
-                    className={`p-2 rounded-lg text-center ${selectedSize?.label === s.label ? "bg-orange-600" : "bg-black hover:bg-neutral-800"}`}
+                    key={size.label}
+                    type="button"
+                    onClick={() => setSelectedSize(size)}
+                    className={`py-1.5 px-2 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
+                      isSelected
+                        ? "bg-yellow-500 text-stone-950 font-semibold"
+                        : "text-stone-400 hover:text-stone-100 hover:bg-white/[0.04]"
+                    }`}
                   >
-                    <div className="font-bold text-sm">{s.label[0]}</div>
-                    <div className="text-[10px] text-yellow-500">Rs{s.price}</div>
+                    {size.label}
                   </button>
-                ))}
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="w-full p-3 text-sm font-bold text-white bg-[#1a1a1a] rounded-lg border border-white/5">
-            Rs {item.price}
+                );
+              })}
+            </div>
           </div>
         )}
+
+        {/* Primary Add Button */}
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className={`mt-auto w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${
+            isAdded
+              ? "bg-emerald-600 text-white"
+              : "bg-yellow-500 text-stone-950 hover:bg-yellow-400"
+          }`}
+        >
+          {isAdded ? (
+            <>
+              <Check size={16} strokeWidth={2.5} />
+              Added to Cart
+            </>
+          ) : (
+            <>
+              <ShoppingBag size={16} strokeWidth={2.2} />
+              Add to Cart
+            </>
+          )}
+        </button>
       </div>
-
-
-      {/* Cart Button */}
-      <motion.button
-        whileTap={{ scale: 0.95 }}
-        // 2. Animate based on isAdded state
-        animate={isAdded ? { backgroundColor: "#16a34a", color: "#ffffff" } : {}}
-        onClick={handleAddToCart}
-        className="w-full bg-yellow-500 text-black font-bold py-3 rounded-lg flex items-center justify-center gap-2 transition-colors shrink-0"
-      >
-        <ShoppingCart size={18} /> {isAdded ? "Added!" : "Cart"}
-      </motion.button>
-    </div>
+    </article>
   );
 }

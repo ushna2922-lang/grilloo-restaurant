@@ -1,71 +1,128 @@
-import { ShieldCheck, User, Eye, Lock, Mail, Phone } from "lucide-react";
 import Link from "next/link";
+import { Phone, Mail, ArrowLeft } from "lucide-react";
+import { RESTAURANT_INFO } from "@/data/menu";
+
+const sections = [
+  {
+    title: "1. Introduction",
+    content:
+      "At Grilloo, we respect your privacy and are committed to safeguarding your personal information. This policy explains what data we collect when you browse our website, place a delivery order, or get in touch with our team.",
+  },
+  {
+    title: "2. Information We Collect",
+    items: [
+      {
+        sub: "Order & Contact Details",
+        desc: "When you place an order or submit the contact form, we collect your name, phone number, optional email address, and delivery address so we can fulfill your request.",
+      },
+      {
+        sub: "Browser Storage",
+        desc: "We use your browser's local storage solely to keep items in your shopping cart between visits.",
+      },
+    ],
+  },
+  {
+    title: "3. How We Use Your Information",
+    items: [
+      {
+        sub: "Order Fulfillment",
+        desc: "Your contact and address information is used to prepare, confirm, and deliver your order.",
+      },
+      {
+        sub: "Customer Support",
+        desc: "We use your phone number or email to respond to inquiries, resolve order issues, and share delivery updates.",
+      },
+    ],
+  },
+  {
+    title: "4. Your Rights",
+    items: [
+      {
+        sub: "Access & Updates",
+        desc: "You may request to review, update, or delete any personal information you have submitted to Grilloo by contacting our team directly.",
+      },
+    ],
+  },
+];
 
 export default function PrivacyPolicy() {
-  const sections = [
-    { title: "Introduction", icon: ShieldCheck, content: "At our restaurant, we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy describes how we collect, use, disclose, and safeguard your information when you visit our website, use our mobile application, or dine at our restaurant." },
-    { title: "Information We Collect", icon: User, items: [
-      { sub: "Personal Information", desc: "When you place an order, create an account, or contact us, we may collect information including your name, email address, phone number, and delivery address." },
-      { sub: "Usage Information", desc: "We automatically collect information about how you use our website, including your IP address and pages visited." },
-      { sub: "Location Information", desc: "With your permission, we may collect location information to provide delivery services." }
-    ]},
-    { title: "How We Use Your Information", icon: Eye, items: [
-        { sub: "Service Delivery", desc: "We use your information to process orders and provide customer support." },
-        { sub: "Communication", desc: "We may use your contact information to send updates about your orders." },
-        { sub: "Improvement", desc: "We analyze usage patterns to improve our services and functionality." }
-    ]},
-    { title: "Your Rights", icon: Lock, items: [
-        { sub: "Access & Correction", desc: "You have the right to access, update, or correct your personal information." },
-        { sub: "Deletion", desc: "You may request deletion of your personal information, subject to legal requirements." }
-    ]}
-  ];
-
   return (
-    <main className="bg-[#0b0e14] text-neutral-400 min-h-screen py-24 px-6">
-      {/* Header */}
-      <section className="max-w-3xl mx-auto text-center mb-16">
-        <h1 className="text-5xl font-bold text-white mb-4 flex justify-center items-center gap-3">
-          <ShieldCheck className="text-yellow-500" size={40}/> Privacy Policy
-        </h1>
-        <p>Your privacy is important to us. This policy explains how we collect, use, and protect your personal information.</p>
-        <p className="text-xs mt-4 text-yellow-500">🕒 Last updated: September 27, 2025</p>
-      </section>
+    <div className="bg-[#0a0a0b] text-stone-300 min-h-screen pt-28 pb-20 px-6 md:px-10">
+      <div className="max-w-3xl mx-auto">
+        <header className="pb-8 mb-10 border-b border-white/[0.08]">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-stone-400 hover:text-yellow-400 transition-colors mb-5"
+          >
+            <ArrowLeft size={16} />
+            Back to Home
+          </Link>
+          <p className="text-xs font-medium text-yellow-400 tracking-wide mb-2">
+            Legal · Last updated September 27, 2025
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-stone-100 tracking-tight mb-3">
+            Privacy Policy
+          </h1>
+          <p className="text-sm sm:text-base text-stone-400 leading-relaxed">
+            How Grilloo collects, uses, and protects your personal information.
+          </p>
+        </header>
 
-      {/* Policy Sections */}
-      <div className="max-w-4xl mx-auto space-y-8">
-        {sections.map((sec, i) => (
-          <div key={i} className="border border-white/10 bg-[#111] p-8 rounded-3xl">
-            <h2 className="text-yellow-500 font-bold text-xl mb-6 flex items-center gap-3">
-              <sec.icon /> {sec.title}
-            </h2>
-            {sec.content && <p className="text-sm leading-relaxed text-neutral-300">{sec.content}</p>}
-            {sec.items && (
-              <div className="space-y-6">
-                {sec.items.map((item, j) => (
-                  <div key={j}>
-                    <h4 className="text-white font-bold text-sm mb-1">{item.sub}</h4>
-                    <p className="text-sm text-neutral-400">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+        <div className="space-y-8">
+          {sections.map((sec) => (
+            <section
+              key={sec.title}
+              className="rounded-2xl bg-[#131316] border border-white/[0.08] p-6 sm:p-8"
+            >
+              <h2 className="font-display text-xl font-semibold text-stone-100 mb-4">
+                {sec.title}
+              </h2>
+              {sec.content && (
+                <p className="text-sm leading-relaxed text-stone-400">{sec.content}</p>
+              )}
+              {sec.items && (
+                <div className="space-y-5">
+                  {sec.items.map((item) => (
+                    <div key={item.sub}>
+                      <h3 className="text-sm font-semibold text-stone-200 mb-1">
+                        {item.sub}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-stone-400">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-2xl bg-[#131316] border border-white/[0.08] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div>
+            <h3 className="font-display text-lg font-semibold text-stone-100 mb-1">
+              Questions about this policy?
+            </h3>
+            <p className="text-sm text-stone-400">
+              Reach out to our team anytime during operating hours.
+            </p>
           </div>
-        ))}
-      </div>
-
-      {/* Questions Box */}
-      <div className="max-w-4xl mx-auto mt-12 bg-[#1a1a1a] p-8 rounded-3xl border border-yellow-500/20 text-center">
-        <h3 className="text-xl font-bold text-white mb-4">Questions About This Policy?</h3>
-        <p className="text-sm mb-8">If you have any questions about this Privacy Policy, please don't hesitate to contact us.</p>
-        <div className="flex justify-center gap-4">
-            <a href="tel:03290039757" className="flex items-center gap-2 bg-yellow-500 text-black px-6 py-3 rounded-lg font-bold text-sm">
-                <Phone size={16}/> Call: 03290039757
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <a
+              href={`tel:${RESTAURANT_INFO.primaryPhone}`}
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-yellow-500 text-stone-950 font-semibold text-sm hover:bg-yellow-400 transition-colors tabular-nums"
+            >
+              <Phone size={15} />
+              {RESTAURANT_INFO.primaryPhoneDisplay}
             </a>
-            <Link href="/contact" className="flex items-center gap-2 bg-white text-black px-6 py-3 rounded-lg font-bold text-sm">
-                <Mail size={16}/> Contact Us
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-white/15 text-stone-200 font-medium text-sm hover:border-white/30 transition-colors"
+            >
+              <Mail size={15} />
+              Contact
             </Link>
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

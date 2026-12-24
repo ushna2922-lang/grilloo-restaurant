@@ -1,71 +1,139 @@
-"use client";
-import { Scale, ShieldCheck, CreditCard, Truck, AlertTriangle } from "lucide-react";
 import Link from "next/link";
+import { Phone, Mail, ArrowLeft } from "lucide-react";
+import { RESTAURANT_INFO } from "@/data/menu";
 
 const sections = [
-  { title: "Introduction", icon: ShieldCheck, text: "Welcome to our restaurant services. These Terms of Service ('Terms') govern your use of our website, mobile application, delivery services, and dining facilities. By using our services, you agree to comply with and be bound by these Terms. If you do not agree with these Terms, please do not use our services." },
-  { title: "Acceptance of Terms", icon: ShieldCheck, subs: [
-      { sub: "Agreement", desc: "By accessing and using our website, mobile application, or services, you accept and agree to be bound by the terms and provision of this agreement." },
-      { sub: "Modifications", desc: "We reserve the right to modify these terms at any time. Changes will be effective immediately upon posting. Continued use of our services constitutes acceptance of modified terms." }
-  ]},
-  { title: "Use of Services", icon: ShieldCheck, subs: [
-      { sub: "Permitted Use", desc: "You may use our services for lawful purposes only. You agree not to use the service in any way that violates any applicable federal, state, local, or international law or regulation." },
-      { sub: "User Accounts", desc: "You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account." },
-      { sub: "Prohibited Activities", desc: "You may not use our services to transmit any unlawful, harassing, defamatory, or fraudulent content, or attempt to interfere with the proper functioning of our systems." }
-  ]},
-  { title: "Orders and Payment", icon: CreditCard, subs: [
-      { sub: "Order Acceptance", desc: "All orders are subject to acceptance and availability. We reserve the right to refuse or cancel any order at any time for any reason." },
-      { sub: "Pricing", desc: "All prices are listed in Pakistani Rupees (PKR) and are subject to change without notice." },
-      { sub: "Payment Terms", desc: "Payment is due at the time of order placement. We accept various payment methods including cash on delivery, credit cards, and digital payment platforms." }
-  ]},
-  { title: "Delivery and Pickup", icon: Truck, subs: [
-      { sub: "Delivery Areas", desc: "We deliver within specified areas around our restaurant location. Delivery fees and minimum order requirements may apply." },
-      { sub: "Delivery Times", desc: "Estimated delivery times are approximate and may vary due to weather, traffic, or high demand periods." },
-      { sub: "Risk of Loss", desc: "Risk of loss for delivered items passes to you upon delivery." }
-  ]},
-  { title: "Refunds and Cancellations", icon: Scale, subs: [
-      { sub: "Cancellation Policy", desc: "Orders may be cancelled within a reasonable time after placement, typically before preparation begins." },
-      { sub: "Refund Policy", desc: "Refunds are considered on a case-by-case basis for issues related to food quality or incorrect orders." },
-      { sub: "Quality Guarantee", desc: "We stand behind the quality of our food. If you're not satisfied, please contact us immediately." }
-  ]},
-  { title: "Important Notices", icon: AlertTriangle, subs: [
-      { sub: "Limitation of Liability", desc: "To the fullest extent permitted by law, we shall not be liable for any indirect, incidental, special, consequential, or punitive damages." },
-      { sub: "Food Allergies", desc: "Please inform us of any food allergies or dietary restrictions when placing your order." },
-      { sub: "Governing Law", desc: "These Terms shall be governed by and construed in accordance with the laws of Pakistan." }
-  ]}
+  {
+    title: "1. Introduction",
+    text: "Welcome to Grilloo. These Terms of Service govern your use of our website, delivery service, and dining facilities. By placing an order or using our site, you agree to these terms.",
+  },
+  {
+    title: "2. Orders & Pricing",
+    subs: [
+      {
+        sub: "Order Acceptance",
+        desc: "All orders are subject to item availability and kitchen confirmation. We reserve the right to cancel an order if an item is unavailable or delivery details cannot be verified.",
+      },
+      {
+        sub: "Currency & Pricing",
+        desc: "All menu prices are listed in Pakistani Rupees (PKR) and may change without prior notice.",
+      },
+      {
+        sub: "Payment",
+        desc: "We currently accept Cash on Delivery (COD) payable upon arrival.",
+      },
+    ],
+  },
+  {
+    title: "3. Delivery",
+    subs: [
+      {
+        sub: "Service Area",
+        desc: `We deliver within Faisalabad around ${RESTAURANT_INFO.shortAddress}. Orders over Rs ${RESTAURANT_INFO.freeDeliveryThreshold} qualify for free delivery.`,
+      },
+      {
+        sub: "Estimated Timing",
+        desc: `Average delivery time is ${RESTAURANT_INFO.deliveryTime}, though weather, traffic, and peak evening hours may affect arrival times.`,
+      },
+    ],
+  },
+  {
+    title: "4. Cancellations & Quality",
+    subs: [
+      {
+        sub: "Cancellations",
+        desc: "Orders can be cancelled before preparation begins by calling our order line promptly.",
+      },
+      {
+        sub: "Allergies & Dietary Notes",
+        desc: "Please mention any food allergies or dietary preferences in your order notes or by phone when confirming your order.",
+      },
+      {
+        sub: "Governing Law",
+        desc: "These Terms are governed by the laws of Pakistan.",
+      },
+    ],
+  },
 ];
 
 export default function TermsOfService() {
   return (
-    <main className="bg-[#0b0e14] text-neutral-400 min-h-screen py-24 px-6">
-      <section className="max-w-4xl mx-auto text-center mb-16">
-        <Scale size={48} className="mx-auto text-yellow-500 mb-6"/>
-        <h1 className="text-5xl font-bold text-white mb-4">Terms of <span className="text-yellow-500">Service</span></h1>
-        <p className="text-sm">Please read these terms and conditions carefully before using our services. These terms govern your use of our restaurant's services.</p>
-        <p className="text-[10px] mt-4 text-neutral-600">🕒 Last updated: September 27, 2025</p>
-      </section>
+    <div className="bg-[#0a0a0b] text-stone-300 min-h-screen pt-28 pb-20 px-6 md:px-10">
+      <div className="max-w-3xl mx-auto">
+        <header className="pb-8 mb-10 border-b border-white/[0.08]">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-stone-400 hover:text-yellow-400 transition-colors mb-5"
+          >
+            <ArrowLeft size={16} />
+            Back to Home
+          </Link>
+          <p className="text-xs font-medium text-yellow-400 tracking-wide mb-2">
+            Legal · Last updated September 27, 2025
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-stone-100 tracking-tight mb-3">
+            Terms of Service
+          </h1>
+          <p className="text-sm sm:text-base text-stone-400 leading-relaxed">
+            Clear terms covering ordering, pricing, delivery, and customer care at Grilloo.
+          </p>
+        </header>
 
-      <div className="max-w-4xl mx-auto space-y-8">
-        {sections.map((sec, i) => (
-          <div key={i} className="border border-white/10 bg-[#111] p-8 rounded-3xl">
-            <h2 className="text-yellow-500 font-bold text-lg mb-6 flex items-center gap-3">
-              <sec.icon size={20} /> {sec.title}
-            </h2>
-            {sec.text && <p className="text-sm leading-relaxed text-neutral-300">{sec.text}</p>}
-            {sec.subs && <div className="space-y-6">{sec.subs.map((s, j) => (
-              <div key={j}><h4 className="text-white font-bold text-sm mb-1">{s.sub}</h4><p className="text-sm text-neutral-400">{s.desc}</p></div>
-            ))}</div>}
+        <div className="space-y-8">
+          {sections.map((sec) => (
+            <section
+              key={sec.title}
+              className="rounded-2xl bg-[#131316] border border-white/[0.08] p-6 sm:p-8"
+            >
+              <h2 className="font-display text-xl font-semibold text-stone-100 mb-4">
+                {sec.title}
+              </h2>
+              {sec.text && (
+                <p className="text-sm leading-relaxed text-stone-400">{sec.text}</p>
+              )}
+              {sec.subs && (
+                <div className="space-y-5">
+                  {sec.subs.map((s) => (
+                    <div key={s.sub}>
+                      <h3 className="text-sm font-semibold text-stone-200 mb-1">
+                        {s.sub}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-stone-400">{s.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-2xl bg-[#131316] border border-white/[0.08] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div>
+            <h3 className="font-display text-lg font-semibold text-stone-100 mb-1">
+              Questions about these terms?
+            </h3>
+            <p className="text-sm text-stone-400">
+              Our team is happy to help clarify any details.
+            </p>
           </div>
-        ))}
-      </div>
-
-      <div className="max-w-4xl mx-auto mt-12 bg-[#1a1a1a] p-8 rounded-3xl border border-yellow-500/20 text-center">
-        <h3 className="text-xl font-bold text-white mb-4">Questions About These Terms?</h3>
-        <div className="flex justify-center gap-4">
-            <a href="tel:03213667355" className="bg-yellow-500 text-black px-6 py-3 rounded-lg font-bold text-sm">Call: 03213667355</a>
-            <Link href="/contact" className="bg-white text-black px-6 py-3 rounded-lg font-bold text-sm">Contact Us</Link>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <a
+              href={`tel:${RESTAURANT_INFO.primaryPhone}`}
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-yellow-500 text-stone-950 font-semibold text-sm hover:bg-yellow-400 transition-colors tabular-nums"
+            >
+              <Phone size={15} />
+              {RESTAURANT_INFO.primaryPhoneDisplay}
+            </a>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-white/15 text-stone-200 font-medium text-sm hover:border-white/30 transition-colors"
+            >
+              <Mail size={15} />
+              Contact
+            </Link>
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

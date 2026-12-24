@@ -1,138 +1,228 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Home, Utensils, Phone, ShoppingCart, Menu, X } from "lucide-react";
-import CartDrawer from "./CartDrawer";
+import { ShoppingBag, Menu, X, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
-// Inside your Navbar.tsx imports:
+import CartDrawer from "./CartDrawer";
 import { useCart } from "@/context/CartContext";
 
-
-const links = [
-  { name: "Home", icon: Home },
-  { name: "Menu", icon: Utensils },
-  { name: "Contact", icon: Phone },
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "Menu", href: "/menu" },
+  { name: "Contact", href: "/contact" },
+  { name: "Cart", href: "/cart" },
 ];
 
 export default function Navbar() {
-  const [hovered, setHovered] = useState<string | null>(null);
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const { cart } = useCart(); // 2. Get the cart state
-  const totalItems = cart.reduce(
-    (acc: number, item: any) => acc + (item.qty || 0),
-    0
-  );
+  const { totalItems, isCartOpen, openCart, closeCart, lastAdded } = useCart();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        closeCart();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeCart]);
+
+  useEffect(() => {
+    if (mobileMenuOpen || isCartOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen, isCartOpen]);
 
   return (
     <>
-      <nav className="fixed top-0 left-0 w-full z-50 h-20 flex items-center bg-[#111]/80 backdrop-blur-md border-b-1 border-y-amber-500/50">
-        <div className="max-w-[1600px] mx-auto px-8 w-full flex items-center justify-between">
-          <div className="text-3xl font-black italic tracking-tighter">
-            <Link href="/" className="text-3xl font-black italic tracking-tighter cursor-pointer">
-              <span className="text-red-600">G</span>rilloo
-            </Link>
-          </div>
+      <header className="fixed top-0 left-0 w-full z-50 h-20 bg-[#0a0a0b]/90 backdrop-blur-md border-b border-white/[0.08]">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-10 h-full flex items-center justify-between gap-8">
+          {/* Zone 1: Single-line Brand Wordmark */}
+          <Link
+            href="/"
+            className="font-display text-2xl md:text-[26px] font-extrabold tracking-tight text-stone-100 whitespace-nowrap shrink-0"
+          >
+            <span className="text-red-500">G</span>rilloo
+          </Link>
 
-          {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-10">
-            {links.map((link) => (
-              <Link
-                key={link.name}
-                href={link.name === "Home" ? "/" : `/${link.name.toLowerCase()}`}
-                className="relative py-6 flex items-center"
-                onMouseEnter={() => setHovered(link.name)}
-                onMouseLeave={() => setHovered(null)}
-              >
-                <div className="flex items-center gap-2 text-xs uppercase tracking-widest transition-colors hover:text-yellow-500">
-                  <link.icon size={20} /> {link.name}
-                </div>
-                {hovered === link.name && (
-                  <motion.div layoutId="nav-underline" className="absolute bottom-4 left-0 w-full h-[2px] bg-yellow-500" transition={{ type: "spring", stiffness: 300, damping: 30 }} />
-                )}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative bg-black/50 p-3 rounded-full border border-white/10 hover:border-yellow-500 transition-colors"
-            >
-              <ShoppingCart size={18} className="text-yellow-500" />
-
-              {/* 3. The Red Circle Badge */}
-              {/* Inside Navbar.tsx, replace the badge div with this: */}
-              {totalItems > 0 && (
-                <motion.div
-                  key={totalItems} // Key change triggers animation whenever totalItems changes
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1.2, opacity: 1 }} // It will "pop" to 1.2x size
-                  className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold border-2 border-[#111]"
+          {/* Zone 2: Clean Single-Line Nav Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-8"
+          >
+            {navLinks.map((link) => {
+              const isActive =
+                link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`relative py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? "text-stone-100"
+                      : "text-stone-400 hover:text-stone-100"
+                  }`}
                 >
-                  {totalItems}
-                </motion.div>
-              )}
+                  {link.name}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-line"
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-yellow-500"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Primary Action (Cart Drawer) */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Open cart, ${totalItems} items`}
+              className="relative inline-flex items-center gap-2.5 h-10 px-4 rounded-lg bg-yellow-500 text-stone-950 font-semibold text-sm hover:bg-yellow-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShoppingBag size={16} strokeWidth={2.2} />
+              <span className="hidden sm:inline">Order</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded text-xs font-bold tabular-nums ${
+                  totalItems > 0
+                    ? "bg-stone-950 text-yellow-400"
+                    : "bg-stone-950/15 text-stone-950"
+                }`}
+              >
+                {totalItems}
+              </span>
             </button>
-            <button className="md:hidden bg-black/50 p-3 rounded-full border cursor-pointer border-white/10 hover:border-yellow-500 transition-colors" onClick={() => setMobileMenuOpen(true)}>
-              <Menu size={18} className="text-yellow-500" />
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-white/10 text-stone-200 hover:border-yellow-500/60 hover:text-yellow-400 transition-colors cursor-pointer"
+            >
+              <Menu size={20} />
             </button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Mobile Menu Overlay */}
+      {/* Subtle Added-to-Cart Toast */}
+      <AnimatePresence>
+        {lastAdded && !isCartOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.22 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-2rem)] max-w-sm"
+          >
+            <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-[#18181c] border border-white/10 shadow-2xl">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+                <p className="text-sm text-stone-100 truncate">
+                  Added <span className="font-semibold">{lastAdded}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openCart}
+                className="text-xs font-semibold text-yellow-400 hover:text-yellow-300 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                View Cart
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Navigation Overlay */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-[#111] flex flex-col items-center justify-center p-8"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[100] bg-[#0a0a0b]/98 backdrop-blur-md flex flex-col p-6 md:hidden"
           >
-            {/* Close Button */}
-            <button
-              className="absolute top-8 right-8 w-10 h-10 rounded-full border cursor-pointer border-yellow-500/50 flex items-center justify-center text-yellow-500"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <X size={20} />
-            </button>
+            <div className="flex items-center justify-between h-12 mb-10">
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="font-display text-2xl font-extrabold tracking-tight text-stone-100"
+              >
+                <span className="text-red-500">G</span>rilloo
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-11 h-11 rounded-lg border border-white/15 flex items-center justify-center text-stone-200 hover:border-yellow-500/60 hover:text-yellow-400 transition-colors cursor-pointer"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-            {/* Links Container */}
-            <div className="flex flex-col gap-10 w-full max-w-[150px]">
-              {[...links, { name: "Cart", icon: ShoppingCart }].map((link, i) => (
-                <motion.div
-                  key={link.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.4 }}
-                >
-                  <Link
-                    href={link.name === "Home" ? "/" : link.name === "Cart" ? "#" : `/${link.name.toLowerCase()}`}
-                    className="flex items-center gap-6 text-2xl font-bold transition-colors hover:text-yellow-500"
-                    onClick={() => {
-                      if (link.name !== "Cart") setMobileMenuOpen(false);
-                      if (link.name === "Cart") setIsCartOpen(true);
-                    }}
+            <nav className="flex flex-col divide-y divide-white/[0.08]">
+              {navLinks.map((link, i) => {
+                const isActive =
+                  link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+                return (
+                  <motion.div
+                    key={link.name}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05, duration: 0.22 }}
                   >
-                    <div className="w-8 flex justify-center text-white hover:text-yellow-500">
-                      <link.icon size={28} />
-                    </div>
-                    <span className={link.name === "Cart" ? "text-yellow-500" : "text-white"}>
-                      {link.name}
-                    </span>
-                  </Link>
-                </motion.div>
-              ))}
+                    <Link
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center justify-between py-5 text-2xl font-display font-semibold transition-colors ${
+                        isActive ? "text-yellow-400" : "text-stone-100 hover:text-yellow-400"
+                      }`}
+                    >
+                      <span>{link.name}</span>
+                      {link.href === "/cart" && totalItems > 0 && (
+                        <span className="text-sm font-sans tabular-nums text-stone-400">
+                          {totalItems} {totalItems === 1 ? "item" : "items"}
+                        </span>
+                      )}
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
+
+            <div className="mt-auto pt-8 border-t border-white/[0.08]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openCart();
+                }}
+                className="w-full h-12 rounded-xl bg-yellow-500 text-stone-950 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-yellow-400 transition-colors cursor-pointer"
+              >
+                <ShoppingBag size={18} />
+                Open Cart ({totalItems})
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence mode="wait">
-        {isCartOpen && (
-          <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-        )}
-      </AnimatePresence>
+
+      {/* Slide-over Cart Drawer */}
+      <AnimatePresence>{isCartOpen && <CartDrawer onClose={closeCart} />}</AnimatePresence>
     </>
   );
 }

@@ -1,38 +1,91 @@
 "use client";
-import { ShoppingCart, Star } from "lucide-react";
+import { useState } from "react";
+import { Plus, Check, Star } from "lucide-react";
+import { MenuItem, formatPrice } from "@/data/menu";
+import { useCart } from "@/context/CartContext";
+import SafeImage from "./SafeImage";
 
-export default function ProductCard({ item }: { item: any }) {
-    return (
-        <div className="bg-[#1a1a1a] rounded-3xl overflow-hidden p-4 border border-white/5 hover:border-yellow-500/30 transition-all group">
+export default function ProductCard({ item }: { item: MenuItem }) {
+  const { addToCart } = useCart();
+  const [added, setAdded] = useState(false);
 
+  const defaultSize = item.sizes && item.sizes.length > 0 ? item.sizes[1] || item.sizes[0] : null;
+  const displayPrice = defaultSize ? defaultSize.price : item.price;
 
-            {/* Image */}
-            <div className="h-50 relative rounded-2xl overflow-hidden mb-4">
-                <img src={item.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt={item.name} />
-                {/* Badge */}
-                <div className="absolute top-2 left-2 px-3 py-1 bg-black/60 backdrop-blur-md border border-white/20 rounded-full text-[10px] font-bold uppercase tracking-widest text-white z-50">
-                    {item.badge}
-                </div>
-            </div>
+  const handleAdd = () => {
+    addToCart(item, defaultSize);
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1200);
+  };
 
+  return (
+    <article className="group flex flex-col rounded-2xl bg-[#131316] border border-white/[0.08] overflow-hidden hover:border-yellow-500/35 transition-all duration-300 hover:-translate-y-1">
+      <div className="aspect-[4/3] w-full overflow-hidden bg-[#1a1a1f]">
+        <SafeImage
+          src={item.img}
+          alt={item.name}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+      </div>
 
-            {/* Info */}
-            <div className="flex justify-between items-center mb-2">
-                <h3 className="font-bold text-lg">{item.name}</h3>
-                <div className="flex items-center text-yellow-500 text-xs font-bold gap-1">
-                    <Star size={14} fill="currentColor" /> {item.rating}
-                </div>
-            </div>
-
-            <p className="text-neutral-500 text-xs mb-6 h-8">{item.desc}</p>
-
-            {/* Footer Price & Cart */}
-            <div className="flex justify-between items-center">
-                <span className="text-xl font-serif italic text-white">Rs {item.price}</span>
-                <button className="bg-[#222] p-3 rounded-full hover:bg-yellow-500 transition-colors">
-                    <ShoppingCart size={18} />
-                </button>
-            </div>
+      <div className="flex flex-col flex-1 p-5">
+        <div className="flex items-center justify-between gap-2 text-xs text-stone-400 mb-2">
+          <span>
+            {item.category
+              ? item.category.charAt(0) + item.category.slice(1).toLowerCase()
+              : "Signature"}
+            {item.badge ? ` · ${item.badge}` : ""}
+          </span>
+          {item.rating && (
+            <span className="inline-flex items-center gap-1 text-yellow-400 font-medium tabular-nums shrink-0">
+              <Star size={12} fill="currentColor" />
+              {item.rating}
+            </span>
+          )}
         </div>
-    );
+
+        <h3 className="font-display text-lg font-semibold text-stone-100 leading-snug mb-1.5">
+          {item.name}
+        </h3>
+
+        <p className="text-sm text-stone-400 leading-relaxed mb-5 line-clamp-2 flex-1">
+          {item.desc}
+        </p>
+
+        <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/[0.06] mt-auto">
+          <div>
+            <span className="font-display text-lg font-bold text-stone-100 tabular-nums">
+              {formatPrice(displayPrice)}
+            </span>
+            {defaultSize && (
+              <span className="block text-[11px] text-stone-400">{defaultSize.label}</span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAdd}
+            aria-label={`Add ${item.name} to cart`}
+            className={`inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              added
+                ? "bg-emerald-600 text-white"
+                : "bg-yellow-500 text-stone-950 hover:bg-yellow-400"
+            }`}
+          >
+            {added ? (
+              <>
+                <Check size={15} strokeWidth={2.5} />
+                Added
+              </>
+            ) : (
+              <>
+                <Plus size={16} strokeWidth={2.5} />
+                Add
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
 }
